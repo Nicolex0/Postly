@@ -1,7 +1,7 @@
 from flask import Flask, render_template, redirect, url_for, request, flash
 from models import db, User, Post, Like
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
-from werkzeug.security import generate_password_has, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'levels-secret-key'
@@ -16,10 +16,43 @@ login_manager.login_view = 'login'
 def load_user(user_id):
     return User.query.get(int(user_id))
 
+# Route to home page with posts in order of date created
 @app.route('/')
 def home():
     posts = Post.query.order_by(Post.date_created.desc()).all()
     return render_template('home.html', posts=posts)
+
+# Route to create a new user account
+@app.route('/register', methods=['GET', 'POST'])
+def register():
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        password = request.form['password']
+        bio = request.form.get('bio', '')
+
+        # Add filter to check if username already taken
+        if User.query.filter_by(username=username).first():
+            flash('Username already taken')
+            return redirect(url_for('register'))
+
+        # Add filter to check if account with email already exists
+        if User.query.filter_by(email=email).first():
+            flash('Email already linked to an account')
+            return redirect(url_for('login'))
+
+        hashed = generate_password_hash(password)
+        new_user = User(username=username, email=email, password=password, bio=bio)
+        db.session.add(new_user)
+        db.session.commit()
+        flash('Account created! Login to continue')
+        return redirect(url_for('login'))
+    return render_template('register.html')
+
+# Route to login to an existing account
+
+
+
 
 # Create tables
 # with app.app_context():
