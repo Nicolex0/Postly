@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Postly</title>
+</head>
+<body>
+    <nav>
+        <a href="/">Postly</a>
+        {% if current_user.is_authenticated %}
+            <a href="/logout">Logout ({{ current_user.username }})</a>
+        {% else %}
+            <a href="/login">Login</a> | <a href="/register">Register</a>
+        {% endif %}
+    </nav>
+    <hr>
+    {% with messages = get_flashed_messages() %}
+    {% for msg in messages %}<p>{{ msg }}</p>{% endfor %}
+    {%endwith%}
+    {% block content %}{% endblock %}
+</body>
+</html>
