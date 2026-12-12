@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>All Posts</h1>
+{% for post in posts %}
+    <h3>{{ post.title }}</h3>
+    <p>by {{ post.author.userame }}</p>
+    <p>{{ post.content[:200] }}...</p>
+    <hr>
+{% else %}
+    <p>No Posts yet. Register and create tour first post!</p>
+{% endfor %}
+{% endblock %}
